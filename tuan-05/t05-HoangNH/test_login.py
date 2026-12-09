@@ -23,7 +23,9 @@ def test_login_failed_username(driver):
     password.send_keys("SuperSecretPassword!")
     submit_button.click()
 
-    failed_username = driver.find_element(By.ID, value="flash")
+    failed_username = WebDriverWait(driver, 10).until(
+        EC.visibility_of_element_located((By.ID, "flash"))
+    )
     assert "Your username is invalid!" in failed_username.text
 
 # TC02: Nhập sai password -> đăng nhập thất bại
@@ -36,7 +38,9 @@ def test_login_failed_password(driver):
     password.send_keys("wrongPassword")
     submit_button.click()
     
-    failed_password = driver.find_element(By.ID, value="flash")
+    failed_password = WebDriverWait(driver, 10).until(
+        EC.visibility_of_element_located((By.ID, "flash"))
+    )
     assert "Your password is invalid!" in failed_password.text
 
 # TC03: Login thành công

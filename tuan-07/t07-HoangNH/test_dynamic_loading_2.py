@@ -1,5 +1,6 @@
 import pytest
 from selenium import webdriver
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
@@ -12,13 +13,15 @@ def driver():
     yield driver
     driver.quit()
 
-# Test case minh họa lỗi nếu không dùng Explicit Wait (đã comment để lưu ý)
-# def test_failed_rendered_element(driver):
-#     driver.get("https://the-internet.herokuapp.com/dynamic_loading/2")
-#     driver.find_element(By.TAG_NAME, "button").click()
-#     # Lỗi NoSuchElementException do phần tử chưa được render vào DOM ngay lập tức
-#     element = driver.find_element(By.CSS_SELECTOR, "#finish h4")
-#     assert element.text == "Hello World!"
+def test_timeout_when_wait_too_short(driver):
+    """Trường hợp sai: thời gian chờ quá ngắn (1s) khi phần tử mất ~5s để render -> TimeoutException"""
+    driver.get("https://the-internet.herokuapp.com/dynamic_loading/2")
+    driver.find_element(By.TAG_NAME, "button").click()
+
+    with pytest.raises(TimeoutException):
+        WebDriverWait(driver, 1).until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, "#finish h4"))
+        )
 
 def test_rendered_element_after(driver):
     """Kiểm tra xử lý phần tử được render động (Rendered Element) ở Dynamic Loading trang 2"""

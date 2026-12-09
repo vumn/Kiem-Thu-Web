@@ -1,5 +1,6 @@
 import pytest
 from selenium import webdriver
+from selenium.common.exceptions import ElementNotInteractableException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
@@ -34,8 +35,20 @@ def test_hover_users(driver, index, expected_url):
     # Thực hiện rê chuột vào hình ảnh tại vị trí index
     ActionChains(driver).move_to_element(figures[index]).perform()
     
-    # Click vào link xem chi tiết profile tương ứng
-    driver.find_element(By.CSS_SELECTOR, f"a[href*='{expected_url}']").click()
+    # Click vào link xem chi tiết profile tương ứng sau khi link hiển thị
+    profile_link = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable((By.CSS_SELECTOR, f"a[href*='{expected_url}']"))
+    )
+    profile_link.click()
 
     # Kiểm tra URL đích
+    WebDriverWait(driver, 10).until(EC.url_contains(expected_url))
     assert expected_url in driver.current_url
+
+
+def test_hover_link_not_clickable_without_hover(driver):
+    """Trường hợp sai: cố click link profile khi chưa rê chuột vào ảnh -> ElementNotInteractableException"""
+    link = driver.find_element(By.CSS_SELECTOR, "a[href*='/users/1']")
+    assert not link.is_displayed()
+    with pytest.raises(ElementNotInteractableException):
+        link.click()

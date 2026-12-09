@@ -73,3 +73,24 @@ def test_slider_mouse_interaction(driver):
     # Kéo lùi về để giảm giá trị
     action.drag_and_drop_by_offset(slider, step_backward, 0).perform()
     assert value_label.text == '2'
+
+
+def test_slider_boundary_clamp(driver):
+    """Trường hợp biên/sai: nhấn phím giảm dưới 0 hoặc tăng quá 5 vẫn bị giới hạn trong [0, 5]"""
+    slider = driver.find_element(By.CSS_SELECTOR, "input[type='range']")
+    value_label = driver.find_element(By.CSS_SELECTOR, "span[id='range']")
+
+    left_edge = -(slider.size["width"] / 2)
+    action = ActionChains(driver)
+    action.move_to_element_with_offset(slider, left_edge, 0).click().perform()
+    assert value_label.text == '0'
+
+    # Cố giảm thêm khi đã ở min = 0
+    action.send_keys(Keys.ARROW_LEFT).send_keys(Keys.ARROW_LEFT).perform()
+    assert value_label.text == '0'
+
+    # Nhấn tăng quá max = 5 (12 bước * 0.5 = 6.0 > 5.0)
+    for _ in range(12):
+        action.send_keys(Keys.ARROW_RIGHT)
+    action.perform()
+    assert value_label.text == '5'
